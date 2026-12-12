@@ -32,9 +32,13 @@ Through this two-stage process, we gained hands-on experience in:
 * **Behavioral Design:** Uses high-level `always @(posedge clk or posedge rst)` procedural blocks with arithmetic operators (`+ 1`, `- 1`), making the code shorter, faster to write, and easier to read.
 * **Structural D-FF Design:** Explicitly instantiates 6 `dff` primitives and computes each flip-flop's `D` input via combinational logic (such as XOR toggle patterns or MUX trees), giving direct visibility into the exact hardware registers and next-state routing synthesized on the FPGA.
 
-### Which method did your team find easier, and why?
-Our team found the **behavioral implementation** easier to write and debug initially because control priorities (`rst`, `load`, `en`) and modulo-60 rollover conditions map naturally to `if-else` statements. However, building the **structural 6-DFF version** helped us clearly visualize how each bit's next state is driven into individual flip-flops at every clock edge.
-
+### Why does the reset operation in your code reset both the Stopwatch and Timer simultaneously, and how could you write it so that it does not reset both at the same time?
+* **Why Both Reset Simultaneously:** In `top.v`, the physical reset button `btnC` is wired directly and unconditionally to the `.rst` input of both `sw_inst` (`.rst(btnC)`) and `tm_inst` (`.rst(btnC)`). Inside both modules, `rst` feeds the asynchronous reset pin of all six instantiated D flip-flops (`ff0`–`ff5`), so pressing `btnC` immediately clears both counters to `6'd0` regardless of which mode (`sw[0]`) is currently selected.
+* **How to Reset Only the Selected Mode (Without Resetting Both):** Instead of connecting `btnC` directly to both modules, we can gate `btnC` with the `mode` (`sw[0]`) switch in `top.v` so only the active module receives the reset pulse while the other preserves its state:
+  ```verilog
+  wire sw_rst = ~mode & btnC; // Resets Stopwatch only when mode = 0
+  wire tm_rst =  mode & btnC; // Resets Timer only when mode = 1
+  
 ### What key hardware considerations were required to make the system work reliably on the Basys 3 board?
 1. **Asynchronous Reset (`posedge rst`):** Since the system runs at 1 Hz (one tick per second), an asynchronous reset ensures pressing `btnC` resets both counters immediately rather than waiting up to a full second for the next rising clock edge.
 2. **Enable Gating (`mode` & `run`):** Masking `run` (`sw[1]`) with `mode` (`sw[0]`) prevents both counters from counting simultaneously in the background when the user switches between Stopwatch and Timer modes.
