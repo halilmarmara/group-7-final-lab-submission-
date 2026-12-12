@@ -12,7 +12,7 @@ In this final lab project, we designed, simulated, and implemented a complete di
 
 ## Name
 
-[Buraya kendi adınızı / ekip arkadaşınızın adını yazın]
+Halil Marmara / Kaimana Furniss
 
 ## Summary
 
